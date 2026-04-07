@@ -1,1 +1,1 @@
-worker: Worker1_DCbot.py
+worker: python Worker1_DCbot.py
