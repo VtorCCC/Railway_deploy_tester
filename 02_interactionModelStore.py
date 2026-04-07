@@ -25,6 +25,7 @@ agent = Agent(model, system_prompt=system_prompt)
 
 # --- File path for chat history ---
 HISTORY_FILE = os.path.join(os.path.dirname(__file__), "02_memory", "chat_history.json")
+SUMMARY_FILE = os.path.join(os.path.dirname(__file__), "02_memory", "chat_summary.json")
 
 
 def _ensure_history_file():
@@ -69,6 +70,41 @@ def _format_history_for_prompt(history: list, limit: int = 10) -> str:
     return "\n".join(lines)
 
 
+async def historysummary(user_id: str) -> str:
+    """Summarize a user's chat history using the agent and store it."""
+    history = historyreader(user_id)
+    if not history:
+        return "No chat history to summarize."
+
+    history_text = _format_history_for_prompt(history, limit=50)
+    prompt = f"Summarize the following conversation history in a concise paragraph:\n\n{history_text}"
+
+    try:
+        response = await agent.run(prompt)
+        summary = response.output
+    except Exception as e:
+        print(f"Summary error: {e}")
+        return "Sorry, I couldn't generate a summary right now."
+
+    # Store summary in a separate json file
+    os.makedirs(os.path.dirname(SUMMARY_FILE), exist_ok=True)
+    if os.path.exists(SUMMARY_FILE):
+        with open(SUMMARY_FILE, 'r') as f:
+            summaries = json.load(f)
+    else:
+        summaries = {}
+
+    summaries[user_id] = {
+        'summary': summary,
+        'time': datetime.datetime.now().isoformat(),
+        'message_count': len(history)
+    }
+    with open(SUMMARY_FILE, 'w') as f:
+        json.dump(summaries, f, indent=4)
+
+    return summary
+
+
 # --- Discord client ---
 class Chater(discord.Client):
     async def on_ready(self):
@@ -83,7 +119,20 @@ class Chater(discord.Client):
 
         user_id = str(message.author.id)
         user_content = message.content
-
+        
+        if user_content=="/clearhistory":
+            # Clear history for this user
+            historystore(user_id, role="system", content="")  # Store an empty message to reset history
+            await message.channel.send("Your chat history has been cleared.")
+            return
+        
+        if user_content == "/history summary":
+            summary = await historysummary(user_id)
+            await message.channel.send(f"**Chat Summary:**\n{summary}")
+            return
+        
+        
+        
         # 1. Read history for this user
         history = historyreader(user_id)
 
