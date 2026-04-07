@@ -1,1 +1,1 @@
-worker: python 02_discordStudyBotWithMemory.py
+worker: Worker1_DCbot.py

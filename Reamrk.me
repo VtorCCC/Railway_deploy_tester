@@ -1,0 +1,23 @@
+import importlib.util 
+
+# Import from 02_interactionModelStore.py (starts with digit, so use importlib)
+_spec = importlib.util.spec_from_file_location(
+    "interactionModelStore",
+    os.path.join(os.path.dirname(__file__), "02_interactionModelStore.py"),
+)
+_module = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_module)
+# import end
+
+# Import the 01 worker module (starts with digit)
+_spec2 = importlib.util.spec_from_file_location(
+    "EngStdFder",
+    os.path.join(os.path.dirname(__file__), "01_EngStdFder_copy.py"),
+)
+_mod2 = importlib.util.module_from_spec(_spec2)
+_spec2.loader.exec_module(_mod2)
+search_standards = _mod2.search_standards
+# import end
+
+
+replace by name changing and import
