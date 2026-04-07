@@ -48,7 +48,7 @@ def _format_history_for_prompt(history: list, limit: int = 10) -> str:
     return "\n".join(lines)
 
 
-async def historysummary(user_id: str) -> str:
+async def historysummary(user_id: str, agentcall) -> str:
     """Summarize a user's chat history using the agent and store it."""
     history = historyreader(user_id)
     if not history:
@@ -58,7 +58,7 @@ async def historysummary(user_id: str) -> str:
     prompt = f"Summarize the following conversation history in a concise paragraph:\n\n{history_text}"
 
     try:
-        response = await agent.run(prompt)
+        response = await agentcall.run(prompt)
         summary = response.output
     except Exception as e:
         print(f"Summary error: {e}")
