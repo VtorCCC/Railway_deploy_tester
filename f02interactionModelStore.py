@@ -35,6 +35,15 @@ def historystore(user_id: str, role: str, content: str):
     })
     with open(HISTORY_FILE, 'w') as f:
         json.dump(chat_history, f, indent=4)
+        
+def chatclear(user_id: str):
+    _ensure_history_file()
+    with open(HISTORY_FILE, 'r') as f:
+        chat_history = json.load(f)
+    if user_id in chat_history:
+        del chat_history[user_id]
+    with open(HISTORY_FILE, 'w') as f:
+        json.dump(chat_history, f, indent=4)
 
 
 def _format_history_for_prompt(history: list, limit: int = 10) -> str:

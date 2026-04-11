@@ -14,7 +14,7 @@ from pydantic_ai.providers.github import GitHubProvider
 # import f01EngStdFder_copy
 # import f02interactionModelStore
 from f01EngStdFder_copy import search_standards
-from f02interactionModelStore import historyreader, historystore, historysummary, _format_history_for_prompt
+from f02interactionModelStore import historyreader, historystore, historysummary, _format_history_for_prompt, chatclear
 #------------------------------------------------------------------------
 
 # --- Model & Agent setup ---
@@ -48,7 +48,8 @@ class Chater(discord.Client):
         
         if user_content=="/clearhistory":
             # Clear history for this user
-            historystore(user_id, role="system", content="")  # Store an empty message to reset history
+            chatclear(user_id)
+            # historystore(user_id, role="system", content="")  # Store an empty message to reset history
             await message.channel.send("Your chat history has been cleared.")
             return
         
