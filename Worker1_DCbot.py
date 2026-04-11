@@ -53,6 +53,7 @@ class Chater(discord.Client):
             return
         
         if user_content == "/history summary":
+            history = historyreader(user_id)
             summary = await historysummary(user_id, agent)
             await message.channel.send(f"**Chat Summary:**\n{summary}")
             return

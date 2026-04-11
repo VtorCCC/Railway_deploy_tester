@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 .venv/
+02_memory/*.json
